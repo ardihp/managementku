@@ -7,7 +7,7 @@ type User struct {
 	Name      string     `json:"name" gorm:"type:varchar(255)"`
 	Username  string     `json:"username" gorm:"unique;not null;type:varchar(50)"`
 	Email     string     `json:"email" gorm:"unique;not null;type:varchar(50)"`
-	Password  string     `json:"password" gorm:"type:varchar(50)"`
+	Password  string     `json:"password" gorm:"type:varchar(255)"`
 	IsDeleted bool       `json:"is_deleted" gorm:"default:false"`
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt time.Time  `json:"updated_at"`
