@@ -24,11 +24,13 @@ func main() {
 
 	if migration {
 		database.MigrateDB()
-		return
 	}
 
 	if seed {
 		seeds.UserSeeds()
+	}
+
+	if migration || seed {
 		return
 	}
 
