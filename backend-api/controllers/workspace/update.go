@@ -39,24 +39,14 @@ func (c *WorkspaceController) UpdateWorkspace(ctx *gin.Context) {
 			return err
 		}
 
-		history_log := models.HistoryLog{
-			UserCreatedID: user.Id,
-			Type:          "general",
-			UserRole:      "manager",
-			Action:        "update-workspace",
-			Description:   fmt.Sprintf("User %s has updated workspace %s", user.Username, workspace.Name),
-		}
-
-		if err := trx.Create(&history_log).Error; err != nil {
-			return err
-		}
-
-		user_history := models.UserHistoryLog{
-			HistoryID: history_log.ID,
-			UserID:    user.Id,
-		}
-
-		if err := trx.Create(&user_history).Error; err != nil {
+		if _, err := c.History.CreateGeneralHistory(
+			trx,
+			user.Id,
+			"admin",
+			"update-workspace",
+			fmt.Sprintf("User %s has updated workspace %s", user.Username, workspace.Name),
+			user.Id,
+		); err != nil {
 			return err
 		}
 

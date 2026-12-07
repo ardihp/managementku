@@ -1,11 +1,19 @@
 package user
 
-import "gorm.io/gorm"
+import (
+	"kanban-board/backend-api/controllers/history"
+
+	"gorm.io/gorm"
+)
 
 type UserController struct {
-	DB *gorm.DB
+	DB      *gorm.DB
+	History *history.HistoryController
 }
 
-func NewUserController(db *gorm.DB) *UserController {
-	return &UserController{DB: db}
+func NewUserController(db *gorm.DB, historyCtrl *history.HistoryController) *UserController {
+	return &UserController{
+		DB:      db,
+		History: historyCtrl,
+	}
 }

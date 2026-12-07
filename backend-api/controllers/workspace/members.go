@@ -17,8 +17,8 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 	user_id := ctx.GetString("user_id")
 	workspace_id := ctx.Param("id")
 
-	user := models.User{}
-	c.DB.First(&user, "id = ?", user_id)
+	actor := models.User{}
+	c.DB.First(&actor, "id = ?", user_id)
 
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		helpers.ValidationError(ctx, err)
@@ -27,20 +27,6 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 
 	workspace := models.Workspace{}
 	members := []structs.MemberDetail{}
-
-	member_log := models.HistoryLog{
-		UserCreatedID: user_id,
-		Type:          "general",
-		UserRole:      "member",
-		Action:        "assign-member",
-	}
-
-	user_log := models.HistoryLog{
-		UserCreatedID: user_id,
-		Type:          "general",
-		UserRole:      "admin",
-		Action:        "assign-member",
-	}
 
 	err := c.DB.Transaction(func(trx *gorm.DB) error {
 		if err := trx.First(&workspace, "id = ?", workspace_id).Error; err != nil {
@@ -55,21 +41,25 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 			trx.First(&user, "id = ?", member_id)
 
 			if !slices.Contains(req.UserID, member_id) && member_id != user_id {
-				member_log.Description = fmt.Sprintf("User %s has remove you from workspace %s", user.Username, workspace.Name)
-				user_log.Description = fmt.Sprintf("User %s remove %s from workspace %s", user.Username, user.Username, workspace.Name)
-
-				logs := []models.HistoryLog{member_log, user_log}
-
-				if err := trx.Create(&logs).Error; err != nil {
+				if _, err := c.History.CreateGeneralHistory(
+					trx,
+					user_id,
+					"member",
+					"assign-member",
+					fmt.Sprintf("User %s has remove you from workspace %s", actor.Username, workspace.Name),
+					user.Id,
+				); err != nil {
 					return err
 				}
 
-				user_history := []models.UserHistoryLog{
-					{HistoryID: logs[0].ID, UserID: user.Id},
-					{HistoryID: logs[1].ID, UserID: user_id},
-				}
-
-				if err := trx.Create(&user_history).Error; err != nil {
+				if _, err := c.History.CreateGeneralHistory(
+					trx,
+					user_id,
+					"admin",
+					"assign-member",
+					fmt.Sprintf("User %s remove %s from workspace %s", actor.Username, user.Username, workspace.Name),
+					user_id,
+				); err != nil {
 					return err
 				}
 			}
@@ -110,21 +100,25 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 			})
 
 			if user.Id != user_id && !slices.Contains(existing_members, user.Id) {
-				member_log.Description = fmt.Sprintf("User %s has added you to workspace %s", user.Username, workspace.Name)
-				user_log.Description = fmt.Sprintf("User %s added %s to workspace %s", user.Username, user.Username, workspace.Name)
-
-				logs := []models.HistoryLog{user_log, user_log}
-
-				if err := trx.Create(&logs).Error; err != nil {
+				if _, err := c.History.CreateGeneralHistory(
+					trx,
+					user_id,
+					"member",
+					"assign-member",
+					fmt.Sprintf("User %s has added you to workspace %s", actor.Username, workspace.Name),
+					user.Id,
+				); err != nil {
 					return err
 				}
 
-				user_history := []models.UserHistoryLog{
-					{HistoryID: logs[0].ID, UserID: user.Id},
-					{HistoryID: logs[1].ID, UserID: user_id},
-				}
-
-				if err := trx.Create(&user_history).Error; err != nil {
+				if _, err := c.History.CreateGeneralHistory(
+					trx,
+					user_id,
+					"admin",
+					"assign-member",
+					fmt.Sprintf("User %s added %s to workspace %s", actor.Username, user.Username, workspace.Name),
+					user_id,
+				); err != nil {
 					return err
 				}
 			}

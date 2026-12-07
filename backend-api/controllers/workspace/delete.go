@@ -28,30 +28,23 @@ func (c *WorkspaceController) DeleteWorkspace(ctx *gin.Context) {
 		workspace := models.Workspace{}
 		trx.First(&workspace, parsed_workspace_id)
 
-		history_log := models.HistoryLog{
-			UserCreatedID: user.Id,
-			Type:          "general",
-			UserRole:      "admin",
-			Action:        "delete-workspace",
-			Description:   fmt.Sprintf("User %s has deleted workspace %s", user.Username, workspace.Name),
-		}
-
-		if err := trx.Create(&history_log).Error; err != nil {
-			return err
-		}
-
 		workspace_members := []models.WorkspaceMember{}
 		trx.Where("workspace_id = ?", workspace.Id).Find(&workspace_members)
 
+		memberIDs := make([]string, 0, len(workspace_members))
 		for _, member := range workspace_members {
-			user_history := models.UserHistoryLog{
-				HistoryID: history_log.ID,
-				UserID:    member.UserID,
-			}
+			memberIDs = append(memberIDs, member.UserID)
+		}
 
-			if err := trx.Create(&user_history).Error; err != nil {
-				return err
-			}
+		if _, err := c.History.CreateGeneralHistory(
+			trx,
+			user.Id,
+			"admin",
+			"delete-workspace",
+			fmt.Sprintf("User %s has deleted workspace %s", user.Username, workspace.Name),
+			memberIDs...,
+		); err != nil {
+			return err
 		}
 
 		if err := trx.Where("workspace_id = ?", parsed_workspace_id).Delete(&models.WorkspaceMember{}).Error; err != nil {
