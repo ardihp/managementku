@@ -30,7 +30,7 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 
 	err := c.DB.Transaction(func(trx *gorm.DB) error {
 		if err := trx.First(&workspace, "id = ?", workspace_id).Error; err != nil {
-			return err
+			return fmt.Errorf("Workspace not found")
 		}
 
 		existing_members := []string{}
@@ -38,30 +38,12 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 
 		for _, member_id := range existing_members {
 			user := models.User{}
-			trx.First(&user, "id = ?", member_id)
+			if err := trx.First(&user, "id = ?", member_id); err != nil {
+				return fmt.Errorf("User not found")
+			}
 
-			if !slices.Contains(req.UserID, member_id) && member_id != user_id {
-				if _, err := c.History.CreateGeneralHistory(
-					trx,
-					user_id,
-					"member",
-					"assign-member",
-					fmt.Sprintf("User %s has remove you from workspace %s", actor.Username, workspace.Name),
-					user.Id,
-				); err != nil {
-					return err
-				}
-
-				if _, err := c.History.CreateGeneralHistory(
-					trx,
-					user_id,
-					"admin",
-					"assign-member",
-					fmt.Sprintf("User %s remove %s from workspace %s", actor.Username, user.Username, workspace.Name),
-					user_id,
-				); err != nil {
-					return err
-				}
+			if slices.Contains(req.UserID, member_id) {
+				return fmt.Errorf("User %s already in workspace", user.Name)
 			}
 		}
 
@@ -77,12 +59,10 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 
 			trx.Where("workspace_id = ? AND user_id = ?", workspace_id, user.Id).First(&exist_member)
 
-			role := ""
+			role := "member"
 
 			if exist_member.Role != "" {
 				role = exist_member.Role
-			} else {
-				role = "user"
 			}
 
 			assigned_user = append(assigned_user, models.WorkspaceMember{
