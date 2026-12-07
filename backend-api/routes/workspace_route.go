@@ -20,7 +20,7 @@ func workspaceRoute(router *gin.RouterGroup, ctrl *workspace.WorkspaceController
 			detail.PUT("/", ctrl.UpdateWorkspace)
 			detail.DELETE("/", ctrl.DeleteWorkspace)
 
-			card := route.Group("/card")
+			card := detail.Group("/card")
 			{
 				card.GET("/", workspaceCardControllers.ListWorkspaceCard)
 				card.POST("/create", workspaceCardControllers.CreateWorkspaceCard)

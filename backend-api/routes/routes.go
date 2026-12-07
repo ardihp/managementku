@@ -36,6 +36,7 @@ func SetupRouter() *gin.Engine {
 			userRoute(protected, ctrls.User)
 			workspaceRoute(protected, ctrls.Workspace)
 			workspaceCardRoute(protected)
+			historyRoute(protected, ctrls.History)
 		}
 	}
 
