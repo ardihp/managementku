@@ -6,7 +6,7 @@ type Workspace struct {
 	Id            string `json:"id" gorm:"primaryKey;type:varchar(36)"`
 	Name          string `json:"name" gorm:"not null;type:varchar(255)"`
 	Description   string `json:"description" gorm:"type:text"`
-	UserCreatedID string `json:"user_id" gorm:"not null;type:varchar(36)"`
+	UserCreatedID string `json:"user_created_id" gorm:"not null;type:varchar(36)"`
 	UserCreated   User
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
@@ -40,7 +40,7 @@ type WorkspaceCard struct {
 	Workspace     Workspace
 	StatusID      string `json:"status_id" gorm:"not null;type:varchar(36)"`
 	Status        WorkspaceCardStatus
-	UserCreatedID string `json:"user_id" gorm:"not null;type:varchar(36)"`
+	UserCreatedID string `json:"user_created_id" gorm:"not null;type:varchar(36)"`
 	UserCreated   User
 	Title         string    `json:"title" gorm:"not null;type:varchar(255)"`
 	Description   string    `json:"description;type:text"`
