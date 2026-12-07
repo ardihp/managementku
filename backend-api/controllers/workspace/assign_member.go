@@ -18,7 +18,7 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 	workspace_id := ctx.Param("id")
 
 	user := models.User{}
-	c.DB.First(&user, user_id)
+	c.DB.First(&user, "id = ?", user_id)
 
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		helpers.ValidationError(ctx, err)
@@ -43,7 +43,7 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 	}
 
 	err := c.DB.Transaction(func(trx *gorm.DB) error {
-		if err := trx.First(&workspace, workspace_id).Error; err != nil {
+		if err := trx.First(&workspace, "id = ?", workspace_id).Error; err != nil {
 			return err
 		}
 
@@ -52,7 +52,7 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 
 		for _, member_id := range existing_members {
 			user := models.User{}
-			trx.First(&user, member_id)
+			trx.First(&user, "id = ?", member_id)
 
 			if !slices.Contains(req.UserID, member_id) && member_id != user_id {
 				member_log.Description = fmt.Sprintf("User %s has remove you from workspace %s", user.Username, workspace.Name)
@@ -81,7 +81,7 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 			user := models.User{}
 			exist_member := models.WorkspaceMember{}
 
-			if err := trx.First(&user, req.UserID[key]).Error; err != nil {
+			if err := trx.First(&user, "id = ?", req.UserID[key]).Error; err != nil {
 				return err
 			}
 
@@ -130,7 +130,7 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 			}
 		}
 
-		if err := trx.Where("workspace_id = ?", workspace_id).Delete(&models.WorkspaceMember{}).Error; err != nil {
+		if err := trx.Delete(&models.WorkspaceMember{WorkspaceID: workspace_id}).Error; err != nil {
 			return err
 		}
 

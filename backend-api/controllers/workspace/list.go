@@ -27,8 +27,8 @@ func (c *WorkspaceController) ListWorkspace(ctx *gin.Context) {
 		workspace := models.Workspace{}
 		workspace_member := []models.WorkspaceMember{}
 
-		c.DB.First(&workspace, workspace_id)
-		c.DB.Preload("User").Where("workspace_id = ?", workspace_id).Find(&workspace_member)
+		c.DB.First(&workspace, "id = ?", workspace_id)
+		c.DB.Preload("User").Find(&workspace_member, "workspace_id = ?", workspace_id)
 
 		members := []structs.MemberDetail{}
 

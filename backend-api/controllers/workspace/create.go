@@ -20,13 +20,21 @@ func (c *WorkspaceController) CreateWorkspace(ctx *gin.Context) {
 		return
 	}
 
+	generatedId, err := helpers.GenerateUUIDv7()
+
+	if err != nil {
+		helpers.SendError(ctx, http.StatusInternalServerError, "Failed to generate UUID", err)
+		return
+	}
+
 	workspace := models.Workspace{
+		Id:            generatedId,
 		Name:          req.Name,
 		Description:   req.Description,
 		UserCreatedID: user.Id,
 	}
 
-	err := c.DB.Transaction(func(trx *gorm.DB) error {
+	err = c.DB.Transaction(func(trx *gorm.DB) error {
 		if err := trx.Create(&workspace).Error; err != nil {
 			return err
 		}
@@ -37,7 +45,14 @@ func (c *WorkspaceController) CreateWorkspace(ctx *gin.Context) {
 			{Name: "Completed", Color: "green", Order: 2}}
 
 		for _, status := range statuses {
+			generatedId, err := helpers.GenerateUUIDv7()
+
+			if err != nil {
+				return err
+			}
+
 			workspace_card_status := models.WorkspaceCardStatus{
+				Id:          generatedId,
 				WorkspaceID: workspace.Id,
 				Name:        status.Name,
 				Color:       status.Color,

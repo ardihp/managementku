@@ -24,7 +24,7 @@ func ListWorkspaceCard(c *gin.Context) {
 	for _, status := range workspace_card_statuses {
 		workspace_cards := []models.WorkspaceCard{}
 
-		if err := database.DB.Where("workspace_id = ? AND workspace_card_status_id = ? AND is_archived = ?", id, status.Id, false).Order(`"order" ASC`).Find(&workspace_cards).Error; err != nil {
+		if err := database.DB.Where("workspace_id = ? AND status_id = ? AND is_archived = ?", id, status.Id, false).Order(`"order" ASC`).Find(&workspace_cards).Error; err != nil {
 			helpers.SendError(c, http.StatusInternalServerError, "Failed to retrieve workspace cards", err)
 			return
 		}
