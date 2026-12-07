@@ -1,7 +1,6 @@
-package controllers
+package history
 
 import (
-	"kanban-board/backend-api/database"
 	"kanban-board/backend-api/helpers"
 	"kanban-board/backend-api/models"
 	"kanban-board/backend-api/structs"
@@ -11,29 +10,29 @@ import (
 	"gorm.io/gorm/clause"
 )
 
-func ListHistoryLog(c *gin.Context) {
+func (c *HistoryController) ListHistoryLog(ctx *gin.Context) {
 	req := structs.ListHistoryLogRequest{}
-	user_id := c.GetString("user_id")
+	user_id := ctx.GetString("user_id")
 	user := models.User{}
-	database.DB.First(&user, user_id)
+	c.DB.First(&user, "id = ?", user_id)
 
-	if err := c.ShouldBindQuery(&req); err != nil {
-		helpers.ValidationError(c, err)
+	if err := ctx.ShouldBindQuery(&req); err != nil {
+		helpers.ValidationError(ctx, err)
 		return
 	}
 
 	list_history_logs := []structs.HistoryLogResponse{}
 	user_history_logs := []models.UserHistoryLog{}
 
-	if err := database.DB.Where("user_id = ?", user_id).Order("created_at DESC").Find(&user_history_logs).Error; err != nil {
-		helpers.SendError(c, http.StatusInternalServerError, "Failed to retreive history logs", err)
+	if err := c.DB.Where("user_id = ?", user_id).Order("created_at DESC").Find(&user_history_logs).Error; err != nil {
+		helpers.SendError(ctx, http.StatusInternalServerError, "Failed to retreive history logs", err)
 		return
 	}
 
 	for _, log := range user_history_logs {
 		history_log := models.HistoryLog{}
 
-		database.DB.Preload(clause.Associations).First(&history_log, log.HistoryID)
+		c.DB.Preload(clause.Associations).First(&history_log, "id = ?", log.HistoryID)
 
 		list_history_logs = append(list_history_logs, structs.HistoryLogResponse{
 			ID:          history_log.ID,
@@ -46,29 +45,29 @@ func ListHistoryLog(c *gin.Context) {
 		})
 	}
 
-	helpers.SendSuccess(c, http.StatusOK, "Success to retreive history logs", list_history_logs)
+	helpers.SendSuccess(ctx, http.StatusOK, "Success to retreive history logs", list_history_logs)
 }
 
-func ListWorkspaceHistoryLog(c *gin.Context) {
-	workspace_id := c.Param("id")
+func (c *HistoryController) ListWorkspaceHistoryLog(ctx *gin.Context) {
+	workspace_id := ctx.Param("id")
 
-	user_id := c.GetString("user_id")
+	user_id := ctx.GetString("user_id")
 	user := models.User{}
-	database.DB.First(&user, user_id)
+	c.DB.First(&user, "id = ?", user_id)
 
 	list_history_logs := []structs.HistoryLogResponse{}
 
 	workspace_history_logs := []models.WorkspaceHistoryLog{}
 
-	if err := database.DB.Where("workspace_id = ?", workspace_id).Order("created_at DESC").Find(&workspace_history_logs).Error; err != nil {
-		helpers.SendError(c, http.StatusInternalServerError, "Failed to retreive history logs", err)
+	if err := c.DB.Where("workspace_id = ?", workspace_id).Order("created_at DESC").Find(&workspace_history_logs).Error; err != nil {
+		helpers.SendError(ctx, http.StatusInternalServerError, "Failed to retreive history logs", err)
 		return
 	}
 
 	for _, log := range workspace_history_logs {
 		history_log := models.HistoryLog{}
 
-		database.DB.Preload(clause.Associations).First(&history_log, log.HistoryID)
+		c.DB.Preload(clause.Associations).First(&history_log, "id = ?", log.HistoryID)
 
 		list_history_logs = append(list_history_logs, structs.HistoryLogResponse{
 			ID:          history_log.ID,
@@ -81,5 +80,5 @@ func ListWorkspaceHistoryLog(c *gin.Context) {
 		})
 	}
 
-	helpers.SendSuccess(c, http.StatusOK, "Success to retreive workspace history logs", list_history_logs)
+	helpers.SendSuccess(ctx, http.StatusOK, "Success to retreive workspace history logs", list_history_logs)
 }

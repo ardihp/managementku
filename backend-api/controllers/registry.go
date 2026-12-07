@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"kanban-board/backend-api/controllers/history"
 	"kanban-board/backend-api/controllers/user"
 	"kanban-board/backend-api/controllers/workspace"
 
@@ -8,13 +9,17 @@ import (
 )
 
 type AppControllers struct {
+	History   *history.HistoryController
 	Workspace *workspace.WorkspaceController
 	User      *user.UserController
 }
 
 func InitControllers(db *gorm.DB) *AppControllers {
+	historyCtrl := history.NewHistoryController(db)
+
 	return &AppControllers{
-		Workspace: workspace.NewWorkspaceController(db),
-		User:      user.NewUserController(db),
+		History:   historyCtrl,
+		Workspace: workspace.NewWorkspaceController(db, historyCtrl),
+		User:      user.NewUserController(db, historyCtrl),
 	}
 }
