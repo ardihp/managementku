@@ -31,17 +31,17 @@ func AssignMember(c *gin.Context) {
 	members := []structs.MemberDetail{}
 
 	user_log := models.HistoryLog{
-		UserID:   manager_id,
-		Type:     "workspace",
-		UserRole: "user",
-		Action:   "assign-member-card",
+		UserCreatedID: manager_id,
+		Type:          "workspace",
+		UserRole:      "user",
+		Action:        "assign-member-card",
 	}
 
 	manager_log := models.HistoryLog{
-		UserID:   manager_id,
-		Type:     "workspace",
-		UserRole: "admin",
-		Action:   "assign-member-card",
+		UserCreatedID: manager_id,
+		Type:          "workspace",
+		UserRole:      "admin",
+		Action:        "assign-member-card",
 	}
 
 	workspace_log := models.WorkspaceHistoryLog{

@@ -29,11 +29,11 @@ func (c *WorkspaceController) DeleteWorkspace(ctx *gin.Context) {
 		trx.First(&workspace, parsed_workspace_id)
 
 		history_log := models.HistoryLog{
-			UserID:      user.Id,
-			Type:        "general",
-			UserRole:    "admin",
-			Action:      "delete-workspace",
-			Description: fmt.Sprintf("User %s has deleted workspace %s", user.Username, workspace.Name),
+			UserCreatedID: user.Id,
+			Type:          "general",
+			UserRole:      "admin",
+			Action:        "delete-workspace",
+			Description:   fmt.Sprintf("User %s has deleted workspace %s", user.Username, workspace.Name),
 		}
 
 		if err := trx.Create(&history_log).Error; err != nil {

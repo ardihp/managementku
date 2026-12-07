@@ -40,11 +40,11 @@ func (c *WorkspaceController) UpdateWorkspace(ctx *gin.Context) {
 		}
 
 		history_log := models.HistoryLog{
-			UserID:      user.Id,
-			Type:        "general",
-			UserRole:    "manager",
-			Action:      "update-workspace",
-			Description: fmt.Sprintf("User %s has updated workspace %s", user.Username, workspace.Name),
+			UserCreatedID: user.Id,
+			Type:          "general",
+			UserRole:      "manager",
+			Action:        "update-workspace",
+			Description:   fmt.Sprintf("User %s has updated workspace %s", user.Username, workspace.Name),
 		}
 
 		if err := trx.Create(&history_log).Error; err != nil {

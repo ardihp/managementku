@@ -67,10 +67,10 @@ func CreateWorkspaceCard(c *gin.Context) {
 		}
 
 		history_log := models.HistoryLog{
-			UserID:      user.Id,
-			Type:        "workspace",
-			Action:      "create-workspace-card",
-			Description: fmt.Sprintf("User %s has added new card to status %s", user.Username, workspace_card_status.Name),
+			UserCreatedID: user.Id,
+			Type:          "workspace",
+			Action:        "create-workspace-card",
+			Description:   fmt.Sprintf("User %s has added new card to status %s", user.Username, workspace_card_status.Name),
 		}
 
 		if err := trx.Create(&history_log).Error; err != nil {

@@ -22,7 +22,7 @@ func ListHistoryLog(c *gin.Context) {
 		return
 	}
 
-	list_histor_logs := []structs.HistoryLogResponse{}
+	list_history_logs := []structs.HistoryLogResponse{}
 	user_history_logs := []models.UserHistoryLog{}
 
 	if err := database.DB.Where("user_id = ?", user_id).Order("created_at DESC").Find(&user_history_logs).Error; err != nil {
@@ -35,9 +35,9 @@ func ListHistoryLog(c *gin.Context) {
 
 		database.DB.Preload(clause.Associations).First(&history_log, log.HistoryID)
 
-		list_histor_logs = append(list_histor_logs, structs.HistoryLogResponse{
+		list_history_logs = append(list_history_logs, structs.HistoryLogResponse{
 			ID:          history_log.ID,
-			User:        history_log.User.Username,
+			User:        history_log.UserCreated.Username,
 			Type:        history_log.Type,
 			Action:      history_log.Action,
 			Description: history_log.Description,
@@ -46,7 +46,7 @@ func ListHistoryLog(c *gin.Context) {
 		})
 	}
 
-	helpers.SendSuccess(c, http.StatusOK, "Success to retreive history logs", list_histor_logs)
+	helpers.SendSuccess(c, http.StatusOK, "Success to retreive history logs", list_history_logs)
 }
 
 func ListWorkspaceHistoryLog(c *gin.Context) {
@@ -72,7 +72,7 @@ func ListWorkspaceHistoryLog(c *gin.Context) {
 
 		list_history_logs = append(list_history_logs, structs.HistoryLogResponse{
 			ID:          history_log.ID,
-			User:        history_log.User.Username,
+			User:        history_log.UserCreated.Username,
 			Type:        history_log.Type,
 			Action:      history_log.Action,
 			Description: history_log.Description,

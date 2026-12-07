@@ -44,10 +44,10 @@ func WatchWorkspaceCard(c *gin.Context) {
 		}
 
 		history_log := models.HistoryLog{
-			UserID:      user.Id,
-			Type:        "workspace",
-			Action:      "archive-workspace-card",
-			Description: fmt.Sprintf("User %s start to watch card %s", user.Username, workspace_card.Title),
+			UserCreatedID: user.Id,
+			Type:          "workspace",
+			Action:        "archive-workspace-card",
+			Description:   fmt.Sprintf("User %s start to watch card %s", user.Username, workspace_card.Title),
 		}
 
 		if err := trx.Create(&history_log).Error; err != nil {
@@ -100,10 +100,10 @@ func UnwatchWorkspaceCard(c *gin.Context) {
 		}
 
 		history_log := models.HistoryLog{
-			UserID:      user.Id,
-			Type:        "workspace",
-			Action:      "unarchive-workspace-card",
-			Description: fmt.Sprintf("User %s has unwatch card %s", user.Username, workspace_card.Title),
+			UserCreatedID: user.Id,
+			Type:          "workspace",
+			Action:        "unarchive-workspace-card",
+			Description:   fmt.Sprintf("User %s has unwatch card %s", user.Username, workspace_card.Title),
 		}
 
 		if err := trx.Create(&history_log).Error; err != nil {

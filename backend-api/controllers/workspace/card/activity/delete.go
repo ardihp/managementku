@@ -29,10 +29,10 @@ func DeleteWorkspaceCardActivity(c *gin.Context) {
 		database.DB.Find(&workspace_card, card_id)
 
 		history_log := models.HistoryLog{
-			UserID:      user_id,
-			Type:        "workspace",
-			Action:      "delete-workspace-card-activity",
-			Description: fmt.Sprintf("User %s has delete comment on card %s", user.Username, workspace_card.Title),
+			UserCreatedID: user_id,
+			Type:          "workspace",
+			Action:        "delete-workspace-card-activity",
+			Description:   fmt.Sprintf("User %s has delete comment on card %s", user.Username, workspace_card.Title),
 		}
 
 		if err := trx.Create(&history_log).Error; err != nil {

@@ -34,10 +34,10 @@ func MarkWorkspaceCardComplete(c *gin.Context) {
 		}
 
 		history_log := models.HistoryLog{
-			UserID:      user.Id,
-			Type:        "workspace",
-			Action:      "complete-workspace-card",
-			Description: fmt.Sprintf("User %s mark complete to card %s", user.Username, workspace_card.Title),
+			UserCreatedID: user.Id,
+			Type:          "workspace",
+			Action:        "complete-workspace-card",
+			Description:   fmt.Sprintf("User %s mark complete to card %s", user.Username, workspace_card.Title),
 		}
 
 		if err := trx.Create(&history_log).Error; err != nil {
@@ -86,10 +86,10 @@ func MarkWorkspaceCardIncomplete(c *gin.Context) {
 		}
 
 		history_log := models.HistoryLog{
-			UserID:      user.Id,
-			Type:        "workspace",
-			Action:      "incomplete-workspace-card",
-			Description: fmt.Sprintf("User %s mark incomplete to card %s", user.Username, workspace_card.Title),
+			UserCreatedID: user.Id,
+			Type:          "workspace",
+			Action:        "incomplete-workspace-card",
+			Description:   fmt.Sprintf("User %s mark incomplete to card %s", user.Username, workspace_card.Title),
 		}
 
 		if err := trx.Create(&history_log).Error; err != nil {

@@ -29,17 +29,17 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 	members := []structs.MemberDetail{}
 
 	member_log := models.HistoryLog{
-		UserID:   user_id,
-		Type:     "general",
-		UserRole: "user",
-		Action:   "assign-member",
+		UserCreatedID: user_id,
+		Type:          "general",
+		UserRole:      "member",
+		Action:        "assign-member",
 	}
 
 	user_log := models.HistoryLog{
-		UserID:   user_id,
-		Type:     "general",
-		UserRole: "admin",
-		Action:   "assign-member",
+		UserCreatedID: user_id,
+		Type:          "general",
+		UserRole:      "admin",
+		Action:        "assign-member",
 	}
 
 	err := c.DB.Transaction(func(trx *gorm.DB) error {
@@ -154,4 +154,8 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 		CreatedAt:   workspace.CreatedAt,
 		UpdatedAt:   workspace.UpdatedAt,
 	})
+}
+
+func (c *WorkspaceController) RemoveMember(ctx *gin.Context) {
+
 }

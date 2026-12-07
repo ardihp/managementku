@@ -49,10 +49,10 @@ func UpdateWorkspaceCard(c *gin.Context) {
 		}
 
 		history_log := models.HistoryLog{
-			UserID:      user_id,
-			Type:        "workspace",
-			Action:      "update-workspace-card",
-			Description: fmt.Sprintf("User %s has update changes on card %s", user.Username, workspace_card.Title),
+			UserCreatedID: user_id,
+			Type:          "workspace",
+			Action:        "update-workspace-card",
+			Description:   fmt.Sprintf("User %s has update changes on card %s", user.Username, workspace_card.Title),
 		}
 
 		if err := trx.Create(&history_log).Error; err != nil {

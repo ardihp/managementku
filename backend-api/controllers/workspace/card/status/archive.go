@@ -38,10 +38,10 @@ func ArchieveWorkspaceCardStatus(c *gin.Context) {
 		}
 
 		history_log := models.HistoryLog{
-			UserID:      user_id,
-			Type:        "workspace",
-			Action:      "archive-workspace-card-status",
-			Description: fmt.Sprintf("User %s has archived status %s", user.Username, workspace_card_status.Name),
+			UserCreatedID: user_id,
+			Type:          "workspace",
+			Action:        "archive-workspace-card-status",
+			Description:   fmt.Sprintf("User %s has archived status %s", user.Username, workspace_card_status.Name),
 		}
 
 		if err := trx.Create(&history_log).Error; err != nil {
@@ -95,10 +95,10 @@ func UnArchieveWorkspaceCardStatus(c *gin.Context) {
 		}
 
 		history_log := models.HistoryLog{
-			UserID:      user_id,
-			Type:        "workspace",
-			Action:      "unarchive-workspace-card-status",
-			Description: fmt.Sprintf("User %s has unarchive status %s", user.Username, workspace_card_status.Name),
+			UserCreatedID: user_id,
+			Type:          "workspace",
+			Action:        "unarchive-workspace-card-status",
+			Description:   fmt.Sprintf("User %s has unarchive status %s", user.Username, workspace_card_status.Name),
 		}
 
 		if err := trx.Create(&history_log).Error; err != nil {

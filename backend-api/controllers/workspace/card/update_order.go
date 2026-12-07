@@ -92,11 +92,11 @@ func UpdateWorkspaceCardOrder(c *gin.Context) {
 		database.DB.Preload(clause.Associations).First(&workspace_card, req.CardId)
 
 		history_log := models.HistoryLog{
-			UserID:      user.Id,
-			Type:        "workspace",
-			UserRole:    "manager",
-			Action:      "update-order",
-			Description: fmt.Sprintf("User %s has changed status for the %s card from %s to %s", user.Username, workspace_card.Title, status_before.Name, status_after.Name),
+			UserCreatedID: user.Id,
+			Type:          "workspace",
+			UserRole:      "manager",
+			Action:        "update-order",
+			Description:   fmt.Sprintf("User %s has changed status for the %s card from %s to %s", user.Username, workspace_card.Title, status_before.Name, status_after.Name),
 		}
 
 		if err := trx.Create(&history_log).Error; err != nil {

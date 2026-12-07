@@ -40,10 +40,10 @@ func DeleteWorkspaceCardStatus(c *gin.Context) {
 		}
 
 		history_log := models.HistoryLog{
-			UserID:      user_id,
-			Type:        "workspace",
-			Action:      "delete-workspace-card-status",
-			Description: fmt.Sprintf("User %s has deleted status %s", user.Username, workspace_card_status.Name),
+			UserCreatedID: user_id,
+			Type:          "workspace",
+			Action:        "delete-workspace-card-status",
+			Description:   fmt.Sprintf("User %s has deleted status %s", user.Username, workspace_card_status.Name),
 		}
 
 		if err := trx.Create(&history_log).Error; err != nil {
