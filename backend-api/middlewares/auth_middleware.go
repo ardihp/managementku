@@ -35,6 +35,16 @@ func AuthMiddleware() gin.HandlerFunc {
 			return jwtKey, nil
 		})
 
+		if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
+			c.JSON(http.StatusUnauthorized, structs.ErrorResponse{
+				Success: false,
+				Message: "Invalid Signing Method",
+				Errors:  helpers.TranslateErrorMessage(err),
+			})
+			c.Abort()
+			return
+		}
+
 		if err != nil || !token.Valid {
 			c.JSON(http.StatusUnauthorized, structs.ErrorResponse{
 				Success: false,
@@ -46,7 +56,7 @@ func AuthMiddleware() gin.HandlerFunc {
 		}
 
 		c.Set("username", claims.Subject)
-		c.Set("user_id", claims.UserID)
+		c.Set("client_id", claims.UserID)
 
 		c.Next()
 	}
