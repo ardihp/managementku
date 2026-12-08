@@ -12,7 +12,7 @@ import (
 
 func (c *WorkspaceController) CreateWorkspace(ctx *gin.Context) {
 	req := structs.WorkspaceCreateRequest{}
-	user_id := ctx.GetString("user_id")
+	user_id := ctx.GetString("client_id")
 	user := models.User{Id: user_id}
 
 	if err := ctx.ShouldBindJSON(&req); err != nil {

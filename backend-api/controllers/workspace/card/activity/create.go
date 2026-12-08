@@ -14,7 +14,7 @@ func CreateWorkspaceCardActivity(c *gin.Context) {
 	req := structs.WorkspaceCardCreateActivityRequst{}
 	card_id := c.Param("card_id")
 
-	user_id := c.GetString("user_id")
+	user_id := c.GetString("client_id")
 
 	if err := c.ShouldBindJSON(&req); err != nil {
 		helpers.ValidationError(c, err)

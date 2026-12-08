@@ -12,7 +12,7 @@ import (
 )
 
 func DeleteWorkspaceCardActivity(c *gin.Context) {
-	user_id := c.GetString("user_id")
+	user_id := c.GetString("client_id")
 	workspace_id := c.Param("id")
 	card_id := c.Param("card_id")
 	activity_id := c.Param("activity_id")

@@ -15,7 +15,7 @@ func DeleteWorkspaceCard(c *gin.Context) {
 	workspace_id := c.Param("id")
 	card_id := c.Param("card_id")
 
-	user_id := c.GetString("user_id")
+	user_id := c.GetString("client_id")
 	user := models.User{}
 	database.DB.First(&user, user_id)
 

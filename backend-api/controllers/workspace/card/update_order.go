@@ -46,7 +46,7 @@ func UpdateWorkspaceCardOrder(c *gin.Context) {
 	req := structs.WorkspaceCardUpdateOrderRequest{}
 	workspace_id := c.Param("id")
 
-	user_id := c.GetString("user_id")
+	user_id := c.GetString("client_id")
 	user := models.User{}
 	database.DB.First(&user, user_id)
 

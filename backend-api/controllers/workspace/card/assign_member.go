@@ -23,7 +23,7 @@ func AssignMember(c *gin.Context) {
 		return
 	}
 
-	manager_id := c.GetString("user_id")
+	manager_id := c.GetString("client_id")
 	manager := models.User{}
 	database.DB.First(&manager, manager_id)
 

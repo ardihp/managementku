@@ -12,7 +12,7 @@ import (
 
 func (c *HistoryController) ListHistoryLog(ctx *gin.Context) {
 	req := structs.ListHistoryLogRequest{}
-	user_id := ctx.GetString("user_id")
+	user_id := ctx.GetString("client_id")
 	user := models.User{}
 	c.DB.First(&user, "id = ?", user_id)
 
@@ -51,7 +51,7 @@ func (c *HistoryController) ListHistoryLog(ctx *gin.Context) {
 func (c *HistoryController) ListWorkspaceHistoryLog(ctx *gin.Context) {
 	workspace_id := ctx.Param("id")
 
-	user_id := ctx.GetString("user_id")
+	user_id := ctx.GetString("client_id")
 	user := models.User{}
 	c.DB.First(&user, "id = ?", user_id)
 

@@ -14,7 +14,7 @@ import (
 
 func UpdateWorkspaceCardStatus(c *gin.Context) {
 	req := structs.WorkspaceUpdateCardStatusRequest{}
-	user_id := c.GetString("user_id")
+	user_id := c.GetString("client_id")
 	workspace_id := c.Param("id")
 	status_id := c.Param("status_id")
 

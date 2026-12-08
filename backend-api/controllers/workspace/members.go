@@ -15,33 +15,44 @@ import (
 
 func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 	req := structs.WorkspaceAssignMember{}
-	user_id := ctx.GetString("user_id")
+	client_id := ctx.GetString("client_id")
 	workspace_id := ctx.Param("id")
 
-	actor := models.User{}
-	c.DB.First(&actor, "id = ?", user_id)
+	actor := models.WorkspaceMember{}
+	if err := c.DB.Where("id = ? AND is_deleted = false", client_id).First(&actor.User).Error; err != nil {
+		helpers.SendError(ctx, http.StatusUnauthorized, "Unauthorized", nil)
+		return
+	}
+
+	workspace := models.Workspace{}
+	if err := c.DB.First(&workspace, "id = ?", workspace_id).Error; err != nil {
+		helpers.SendError(ctx, http.StatusNotFound, "Workspace not found", nil)
+		return
+	}
+
+	if err := c.DB.Where("workspace_id = ? AND user_id = ? AND role = 'admin'", workspace_id, client_id).First(&actor).Error; err != nil {
+		helpers.SendError(ctx, http.StatusForbidden, "You don't have permission to assign member to this workspace", nil)
+		return
+	}
 
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		helpers.ValidationError(ctx, err)
 		return
 	}
 
-	workspace := models.Workspace{}
+	req.UserID = helpers.DeduplicateIDs(req.UserID)
 
 	err := c.DB.Transaction(func(trx *gorm.DB) error {
-		if err := trx.First(&workspace, "id = ?", workspace_id).Error; err != nil {
-			return fmt.Errorf("Workspace not found")
-		}
-
 		existing_members := []models.WorkspaceMember{}
-		existing_member_ids := []string{}
-
-		trx.Model(&models.WorkspaceMember{}).Where("workspace_id = ?", workspace_id).Pluck("user_id", &existing_member_ids)
 		trx.Preload("User").Where("workspace_id = ?", workspace_id).Find(&existing_members)
 
 		for _, member := range existing_members {
 			if slices.Contains(req.UserID, member.UserID) {
-				return fmt.Errorf("User %s is already a member of this workspace", member.User.Name)
+				return helpers.NewAppError(
+					http.StatusConflict,
+					"Failed assign member to workspace",
+					fmt.Errorf("%s is already a member of this workspace", member.User.Name),
+				)
 			}
 		}
 
@@ -49,13 +60,13 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 
 		for key := range req.UserID {
 			user := models.User{}
-			exist_member := models.WorkspaceMember{}
 
-			if err := trx.First(&user, "id = ?", req.UserID[key]).Error; err != nil {
-				return errors.New("Unknown user found")
+			if err := trx.First(&user, "id = ? AND is_deleted = false", req.UserID[key]).Error; err != nil {
+				if errors.Is(err, gorm.ErrRecordNotFound) {
+					return helpers.NewAppError(http.StatusNotFound, "Unknown user found", err)
+				}
+				return err
 			}
-
-			trx.Where("workspace_id = ? AND user_id = ?", workspace_id, user.Id).First(&exist_member)
 
 			role := req.Role
 
@@ -67,10 +78,10 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 
 			if _, err := c.History.CreateGeneralHistory(
 				trx,
-				user_id,
+				client_id,
 				"member",
 				"assign-member",
-				fmt.Sprintf("User %s has added you to workspace %s", actor.Username, workspace.Name),
+				fmt.Sprintf("%s has added you to workspace %s", actor.User.Name, workspace.Name),
 				user.Id,
 			); err != nil {
 				return err
@@ -78,11 +89,11 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 
 			if _, err := c.History.CreateGeneralHistory(
 				trx,
-				user_id,
+				client_id,
 				"admin",
 				"assign-member",
-				fmt.Sprintf("User %s added %s to workspace %s", actor.Username, user.Username, workspace.Name),
-				user_id,
+				fmt.Sprintf("%s added %s to workspace %s", actor.User.Name, user.Name, workspace.Name),
+				client_id,
 			); err != nil {
 				return err
 			}
@@ -96,21 +107,47 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 	})
 
 	if err != nil {
-		helpers.SendError(ctx, http.StatusInternalServerError, "Failed assign member to workspace", err)
+		var appErr *helpers.AppError
+		if errors.As(err, &appErr) {
+			helpers.SendError(ctx, appErr.StatusCode, appErr.Message, appErr)
+			return
+		}
+
+		helpers.SendError(ctx, http.StatusInternalServerError, "Failed to assign member to workspace", err)
 		return
 	}
 
-	helpers.SendSuccess(ctx, http.StatusCreated, "User assigned successfully", nil)
+	helpers.SendSuccess(ctx, http.StatusCreated, "Member assigned successfully", nil)
 }
 
 func (c *WorkspaceController) RemoveMember(ctx *gin.Context) {
+	client_id := ctx.GetString("client_id")
 	workspace_id := ctx.Param("id")
+
+	actor := models.WorkspaceMember{}
+	if err := c.DB.Where("id = ? AND is_deleted = false", client_id).First(&actor.User).Error; err != nil {
+		helpers.SendError(ctx, http.StatusUnauthorized, "Unauthorized", nil)
+		return
+	}
+
+	workspace := models.Workspace{}
+	if err := c.DB.First(&workspace, "id = ?", workspace_id).Error; err != nil {
+		helpers.SendError(ctx, http.StatusNotFound, "Workspace not found", nil)
+		return
+	}
+
+	if err := c.DB.Where("workspace_id = ? AND user_id = ? AND role = 'admin'", workspace_id, client_id).First(&actor).Error; err != nil {
+		helpers.SendError(ctx, http.StatusForbidden, "You don't have permission to remove member to this workspace", nil)
+		return
+	}
 
 	req := structs.WorkspaceRemoveMember{}
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		helpers.ValidationError(ctx, err)
 		return
 	}
+
+	req.UserID = helpers.DeduplicateIDs(req.UserID)
 
 	err := c.DB.Transaction(func(trx *gorm.DB) error {
 		list_delete_users := []models.WorkspaceMember{}
@@ -120,15 +157,40 @@ func (c *WorkspaceController) RemoveMember(ctx *gin.Context) {
 			user := models.WorkspaceMember{}
 
 			if err := trx.Model(&models.User{}).Where("id = ?", user_id).First(&user.User).Error; err != nil {
-				return errors.New("Unknown user found")
+				if errors.Is(err, gorm.ErrRecordNotFound) {
+					return helpers.NewAppError(http.StatusNotFound, "Unknown user found", err)
+				}
+				return err
 			}
 
 			if err := trx.Model(&models.WorkspaceMember{}).Where("workspace_id = ? AND user_id = ?", workspace_id, user_id).First(&user).Error; err != nil {
-				return fmt.Errorf("User %s is not a member of this workspace", user.User.Name)
+				return helpers.NewAppError(http.StatusBadRequest, "Failed to remove member from workspace", fmt.Errorf("%s is not a member of this workspace", user.User.Name))
 			}
 
 			if user.Role == "admin" {
 				deleted_admin += 1
+			}
+
+			if _, err := c.History.CreateGeneralHistory(
+				trx,
+				client_id,
+				"member",
+				"remove-member",
+				fmt.Sprintf("%s has removed you from workspace %s", actor.User.Name, workspace.Name),
+				user.UserID,
+			); err != nil {
+				return err
+			}
+
+			if _, err := c.History.CreateGeneralHistory(
+				trx,
+				client_id,
+				"admin",
+				"remove-member",
+				fmt.Sprintf("%s removed %s to workspace %s", actor.User.Name, user.User.Name, workspace.Name),
+				client_id,
+			); err != nil {
+				return err
 			}
 
 			list_delete_users = append(list_delete_users, models.WorkspaceMember{
@@ -145,20 +207,37 @@ func (c *WorkspaceController) RemoveMember(ctx *gin.Context) {
 		}
 
 		if deleted_admin >= admin_workspace {
-			return errors.New("You cannot delete all admins from the workspace")
+			return helpers.NewAppError(http.StatusBadRequest, "Failed to remove member from workspace", fmt.Errorf("You cannot remove all admins from the workspace"))
 		}
 
 		if err := trx.Delete(list_delete_users).Error; err != nil {
 			return err
 		}
 
+		for _, user := range list_delete_users {
+			workspace_card_member := []models.WorkspaceCardMember{}
+			if err := trx.Where("user_id = ?", user.UserID).Find(&workspace_card_member).Error; err != nil {
+				return err
+			}
+
+			if err := trx.Delete(workspace_card_member).Error; err != nil {
+				return err
+			}
+		}
+
 		return nil
 	})
 
 	if err != nil {
-		helpers.SendError(ctx, http.StatusInternalServerError, "Failed remove users from workspace", err)
+		var appErr *helpers.AppError
+		if errors.As(err, &appErr) {
+			helpers.SendError(ctx, appErr.StatusCode, appErr.Message, appErr)
+			return
+		}
+
+		helpers.SendError(ctx, http.StatusInternalServerError, "Failed to remove member from workspace", err)
 		return
 	}
 
-	helpers.SendSuccess(ctx, http.StatusOK, "Users removed successfully", nil)
+	helpers.SendSuccess(ctx, http.StatusOK, "Member removed successfully", nil)
 }

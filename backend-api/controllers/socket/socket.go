@@ -194,7 +194,7 @@ func InitSocket(c *gin.Context) {
 	}
 
 	client := &Client{
-		Id:     c.GetString("user_id"),
+		Id:     c.GetString("client_id"),
 		Socket: ws,
 		Send:   make(chan []byte, 256), // Add a buffer to the Send channel
 	}

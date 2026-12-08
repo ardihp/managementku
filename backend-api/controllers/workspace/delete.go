@@ -15,9 +15,9 @@ func (c *WorkspaceController) DeleteWorkspace(ctx *gin.Context) {
 	workspace_id := ctx.Param("id")
 	parsed_workspace_id, _ := strconv.Atoi(workspace_id)
 
-	user_id := ctx.GetString("user_id")
+	client_id := ctx.GetString("client_id")
 	user := models.User{}
-	c.DB.First(&user, user_id)
+	c.DB.Where("id = ? AND is_active = true", client_id).First(&user)
 
 	if err := c.DB.First(&models.Workspace{}, parsed_workspace_id).Error; err != nil {
 		helpers.SendError(ctx, http.StatusInternalServerError, "Workspace not found", err)

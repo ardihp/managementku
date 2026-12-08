@@ -17,7 +17,7 @@ func MarkWorkspaceCardComplete(c *gin.Context) {
 	card_id := c.Param("card_id")
 	workspace_card := models.WorkspaceCard{}
 
-	user_id := c.GetString("user_id")
+	user_id := c.GetString("client_id")
 	user := models.User{}
 	database.DB.First(&user, user_id)
 
@@ -69,7 +69,7 @@ func MarkWorkspaceCardIncomplete(c *gin.Context) {
 	card_id := c.Param("card_id")
 	workspace_card := models.WorkspaceCard{}
 
-	user_id := c.GetString("user_id")
+	user_id := c.GetString("client_id")
 	user := models.User{}
 	database.DB.First(&user, user_id)
 

@@ -13,7 +13,7 @@ import (
 
 func ArchieveWorkspaceCardStatus(c *gin.Context) {
 	workspace_card_status := models.WorkspaceCardStatus{}
-	user_id := c.GetString("user_id")
+	user_id := c.GetString("client_id")
 	workspace_id := c.Param("id")
 	status_id := c.Param("status_id")
 
@@ -70,7 +70,7 @@ func ArchieveWorkspaceCardStatus(c *gin.Context) {
 
 func UnArchieveWorkspaceCardStatus(c *gin.Context) {
 	workspace_card_status := models.WorkspaceCardStatus{}
-	user_id := c.GetString("user_id")
+	user_id := c.GetString("client_id")
 	workspace_id := c.Param("id")
 	status_id := c.Param("status_id")
 
