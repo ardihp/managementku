@@ -27,6 +27,8 @@ func TranslateErrorMessage(err error) map[string]string {
 				errorsMap[field] = fmt.Sprintf("%s must be at most %s characters", field, fieldError.Param())
 			case "numeric":
 				errorsMap[field] = fmt.Sprintf("%s must be a number", field)
+			case "oneof":
+				errorsMap[field] = fmt.Sprintf("%s must be one of: %s", field, strings.ReplaceAll(fieldError.Param(), " ", ", "))
 			default:
 				errorsMap[field] = "Invalid value"
 			}
@@ -57,4 +59,19 @@ func TranslateErrorMessage(err error) map[string]string {
 func IsDuplicateEntryError(err error) bool {
 	// Mengecek apakah error merupakan duplikasi entri
 	return err != nil && strings.Contains(err.Error(), "Duplicate entry")
+}
+
+func DeduplicateIDs(ids []string) []string {
+	seen := make(map[string]struct{}, len(ids))
+	result := make([]string, 0, len(ids))
+
+	for _, id := range ids {
+		if _, exists := seen[id]; exists {
+			continue
+		}
+		seen[id] = struct{}{}
+		result = append(result, id)
+	}
+
+	return result
 }

@@ -7,6 +7,31 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+type AppError struct {
+	StatusCode int
+	Message    string
+	Err        error
+}
+
+func (e *AppError) Error() string {
+	if e.Err != nil {
+		return e.Err.Error()
+	}
+	return e.Message
+}
+
+func (e *AppError) Unwrap() error {
+	return e.Err
+}
+
+func NewAppError(statusCode int, message string, err error) *AppError {
+	return &AppError{
+		StatusCode: statusCode,
+		Message:    message,
+		Err:        err,
+	}
+}
+
 func SendSuccess(c *gin.Context, statusCode int, message string, data any) {
 	c.JSON(statusCode, structs.SuccessResponse{
 		Success: true,
