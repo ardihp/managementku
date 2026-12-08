@@ -16,7 +16,8 @@ func workspaceRoute(router *gin.RouterGroup, ctrl *workspace.WorkspaceController
 		detail := route.Group("/:id")
 		{
 			detail.GET("/", ctrl.DetailWorkspace)
-			detail.POST("/assign", ctrl.AssignMember)
+			detail.POST("/members", ctrl.AssignMember)
+			detail.DELETE("/members", ctrl.RemoveMember)
 			detail.PUT("/", ctrl.UpdateWorkspace)
 			detail.DELETE("/", ctrl.DeleteWorkspace)
 

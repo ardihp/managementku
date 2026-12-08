@@ -1,6 +1,7 @@
 package workspace
 
 import (
+	"errors"
 	"fmt"
 	"kanban-board/backend-api/helpers"
 	"kanban-board/backend-api/models"
@@ -26,24 +27,21 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 	}
 
 	workspace := models.Workspace{}
-	members := []structs.MemberDetail{}
 
 	err := c.DB.Transaction(func(trx *gorm.DB) error {
 		if err := trx.First(&workspace, "id = ?", workspace_id).Error; err != nil {
 			return fmt.Errorf("Workspace not found")
 		}
 
-		existing_members := []string{}
-		trx.Model(&models.WorkspaceMember{}).Where("workspace_id = ?", workspace_id).Pluck("user_id", &existing_members)
+		existing_members := []models.WorkspaceMember{}
+		existing_member_ids := []string{}
 
-		for _, member_id := range existing_members {
-			user := models.User{}
-			if err := trx.First(&user, "id = ?", member_id); err != nil {
-				return fmt.Errorf("User not found")
-			}
+		trx.Model(&models.WorkspaceMember{}).Where("workspace_id = ?", workspace_id).Pluck("user_id", &existing_member_ids)
+		trx.Preload("User").Where("workspace_id = ?", workspace_id).Find(&existing_members)
 
-			if slices.Contains(req.UserID, member_id) {
-				return fmt.Errorf("User %s already in workspace", user.Name)
+		for _, member := range existing_members {
+			if slices.Contains(req.UserID, member.UserID) {
+				return fmt.Errorf("User %s is already a member of this workspace", member.User.Name)
 			}
 		}
 
@@ -54,16 +52,12 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 			exist_member := models.WorkspaceMember{}
 
 			if err := trx.First(&user, "id = ?", req.UserID[key]).Error; err != nil {
-				return err
+				return errors.New("Unknown user found")
 			}
 
 			trx.Where("workspace_id = ? AND user_id = ?", workspace_id, user.Id).First(&exist_member)
 
-			role := "member"
-
-			if exist_member.Role != "" {
-				role = exist_member.Role
-			}
+			role := req.Role
 
 			assigned_user = append(assigned_user, models.WorkspaceMember{
 				WorkspaceID: workspace_id,
@@ -71,41 +65,27 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 				Role:        role,
 			})
 
-			members = append(members, structs.MemberDetail{
-				Id:       user.Id,
-				Name:     user.Name,
-				Username: user.Username,
-				Email:    user.Email,
-				Role:     role,
-			})
-
-			if user.Id != user_id && !slices.Contains(existing_members, user.Id) {
-				if _, err := c.History.CreateGeneralHistory(
-					trx,
-					user_id,
-					"member",
-					"assign-member",
-					fmt.Sprintf("User %s has added you to workspace %s", actor.Username, workspace.Name),
-					user.Id,
-				); err != nil {
-					return err
-				}
-
-				if _, err := c.History.CreateGeneralHistory(
-					trx,
-					user_id,
-					"admin",
-					"assign-member",
-					fmt.Sprintf("User %s added %s to workspace %s", actor.Username, user.Username, workspace.Name),
-					user_id,
-				); err != nil {
-					return err
-				}
+			if _, err := c.History.CreateGeneralHistory(
+				trx,
+				user_id,
+				"member",
+				"assign-member",
+				fmt.Sprintf("User %s has added you to workspace %s", actor.Username, workspace.Name),
+				user.Id,
+			); err != nil {
+				return err
 			}
-		}
 
-		if err := trx.Delete(&models.WorkspaceMember{WorkspaceID: workspace_id}).Error; err != nil {
-			return err
+			if _, err := c.History.CreateGeneralHistory(
+				trx,
+				user_id,
+				"admin",
+				"assign-member",
+				fmt.Sprintf("User %s added %s to workspace %s", actor.Username, user.Username, workspace.Name),
+				user_id,
+			); err != nil {
+				return err
+			}
 		}
 
 		if err := trx.Create(&assigned_user).Error; err != nil {
@@ -120,16 +100,65 @@ func (c *WorkspaceController) AssignMember(ctx *gin.Context) {
 		return
 	}
 
-	helpers.SendSuccess(ctx, http.StatusCreated, "User assigned successfully", structs.WorkspaceResponse{
-		Id:          workspace.Id,
-		Name:        workspace.Name,
-		Description: workspace.Description,
-		Members:     members,
-		CreatedAt:   workspace.CreatedAt,
-		UpdatedAt:   workspace.UpdatedAt,
-	})
+	helpers.SendSuccess(ctx, http.StatusCreated, "User assigned successfully", nil)
 }
 
 func (c *WorkspaceController) RemoveMember(ctx *gin.Context) {
+	workspace_id := ctx.Param("id")
 
+	req := structs.WorkspaceRemoveMember{}
+	if err := ctx.ShouldBindJSON(&req); err != nil {
+		helpers.ValidationError(ctx, err)
+		return
+	}
+
+	err := c.DB.Transaction(func(trx *gorm.DB) error {
+		list_delete_users := []models.WorkspaceMember{}
+		var deleted_admin int64
+
+		for _, user_id := range req.UserID {
+			user := models.WorkspaceMember{}
+
+			if err := trx.Model(&models.User{}).Where("id = ?", user_id).First(&user.User).Error; err != nil {
+				return errors.New("Unknown user found")
+			}
+
+			if err := trx.Model(&models.WorkspaceMember{}).Where("workspace_id = ? AND user_id = ?", workspace_id, user_id).First(&user).Error; err != nil {
+				return fmt.Errorf("User %s is not a member of this workspace", user.User.Name)
+			}
+
+			if user.Role == "admin" {
+				deleted_admin += 1
+			}
+
+			list_delete_users = append(list_delete_users, models.WorkspaceMember{
+				WorkspaceID: workspace_id,
+				UserID:      user_id,
+				Role:        user.Role,
+			})
+		}
+
+		var admin_workspace int64
+
+		if err := trx.Model(&models.WorkspaceMember{}).Where("workspace_id = ? AND role = ?", workspace_id, "admin").Count(&admin_workspace).Error; err != nil {
+			return err
+		}
+
+		if deleted_admin >= admin_workspace {
+			return errors.New("You cannot delete all admins from the workspace")
+		}
+
+		if err := trx.Delete(list_delete_users).Error; err != nil {
+			return err
+		}
+
+		return nil
+	})
+
+	if err != nil {
+		helpers.SendError(ctx, http.StatusInternalServerError, "Failed remove users from workspace", err)
+		return
+	}
+
+	helpers.SendSuccess(ctx, http.StatusOK, "Users removed successfully", nil)
 }

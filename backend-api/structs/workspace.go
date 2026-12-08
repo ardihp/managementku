@@ -90,6 +90,11 @@ type WorkspaceUpdateRequest struct {
 
 type WorkspaceAssignMember struct {
 	UserID []string `json:"user_id" binding:"required"`
+	Role   string   `json:"role" binding:"required"`
+}
+
+type WorkspaceRemoveMember struct {
+	UserID []string `json:"user_id" binding:"required"`
 }
 
 type WorkspaceCardAssignMember struct {

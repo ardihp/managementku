@@ -48,7 +48,7 @@ func TranslateErrorMessage(err error) map[string]string {
 
 	// FALLBACK: Jika bukan validation error atau duplicate, tampilkan pesan error aslinya
 	if len(errorsMap) == 0 && err != nil {
-		errorsMap["error"] = err.Error()
+		errorsMap["description"] = err.Error()
 	}
 
 	return errorsMap
