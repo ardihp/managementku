@@ -89,12 +89,12 @@ type WorkspaceUpdateRequest struct {
 }
 
 type WorkspaceAssignMember struct {
-	UserID []string `json:"user_id" binding:"required"`
-	Role   string   `json:"role" binding:"required"`
+	UserID []string `json:"user_id" binding:"required,min=1,dive,required"`
+	Role   string   `json:"role" binding:"required,oneof=admin member"`
 }
 
 type WorkspaceRemoveMember struct {
-	UserID []string `json:"user_id" binding:"required"`
+	UserID []string `json:"user_id" binding:"required,min=1,dive,required"`
 }
 
 type WorkspaceCardAssignMember struct {
