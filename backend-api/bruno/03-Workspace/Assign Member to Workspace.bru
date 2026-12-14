@@ -5,18 +5,18 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/api/workspace/assign
+  url: {{baseUrl}}/api/workspace/{{workspaceId}}/members
   body: json
   auth: inherit
 }
 
 body:json {
   {
-    "workspace_id": {{workspaceId}},
-    "user_id": [1, 2]
+    "user_id": ["01a24fcb-8a83-7433-9536-ab3d6f35e7b2"],
+    "role": "member"
   }
 }
 
 vars:pre-request {
-  workspaceId: 20
+  workspaceId: 01a24fcf-1ada-7feb-8b1f-13e9c7424625
 }

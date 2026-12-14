@@ -1,0 +1,21 @@
+meta {
+  name: Assign Member to Workspace copy
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/api/workspace/{{workspaceId}}/members
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "user_id": ["01a24fcb-8a63-71e9-96dd-7f6874d3cf33"]
+  }
+}
+
+vars:pre-request {
+  workspaceId: 01a24fcf-1ada-7feb-8b1f-13e9c7424625
+}
