@@ -220,6 +220,10 @@ func (c *WorkspaceController) RemoveMember(ctx *gin.Context) {
 				return err
 			}
 
+			if len(workspace_card_member) == 0 {
+				return nil
+			}
+
 			if err := trx.Delete(workspace_card_member).Error; err != nil {
 				return err
 			}

@@ -157,5 +157,5 @@ func AssignMember(c *gin.Context) {
 		return
 	}
 
-	helpers.SendSuccess(c, http.StatusCreated, "Update workspace card member successfully", "")
+	helpers.SendSuccess(c, http.StatusCreated, "Update workspace card member successfully", nil)
 }

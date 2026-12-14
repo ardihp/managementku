@@ -71,7 +71,7 @@ func WatchWorkspaceCard(c *gin.Context) {
 		return
 	}
 
-	helpers.SendSuccess(c, http.StatusOK, "Workspace card watched successfully", "")
+	helpers.SendSuccess(c, http.StatusOK, "Workspace card watched successfully", nil)
 }
 
 func UnwatchWorkspaceCard(c *gin.Context) {
@@ -127,5 +127,5 @@ func UnwatchWorkspaceCard(c *gin.Context) {
 		return
 	}
 
-	helpers.SendSuccess(c, http.StatusOK, "Workspace card unwatched successfully", "")
+	helpers.SendSuccess(c, http.StatusOK, "Workspace card unwatched successfully", nil)
 }

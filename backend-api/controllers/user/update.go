@@ -21,7 +21,7 @@ func (c *UserController) UpdateUser(ctx *gin.Context) {
 	user := models.User{}
 
 	if err := c.DB.First(&user, user_id).Error; err != nil {
-		helpers.SendError(ctx, http.StatusUnprocessableEntity, "User not found", err)
+		helpers.SendError(ctx, http.StatusNotFound, "User not found", err)
 		return
 	}
 

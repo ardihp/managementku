@@ -22,7 +22,7 @@ func CreateWorkspaceCardActivity(c *gin.Context) {
 	}
 
 	if err := database.DB.First(&models.WorkspaceCard{}, card_id).Error; err != nil {
-		helpers.SendError(c, http.StatusUnprocessableEntity, "Workspace card is not found", err)
+		helpers.SendError(c, http.StatusNotFound, "Workspace card is not found", err)
 		return
 	}
 
@@ -38,5 +38,5 @@ func CreateWorkspaceCardActivity(c *gin.Context) {
 		return
 	}
 
-	helpers.SendSuccess(c, http.StatusOK, "Success create workspace card activity", "")
+	helpers.SendSuccess(c, http.StatusOK, "Success create workspace card activity", nil)
 }

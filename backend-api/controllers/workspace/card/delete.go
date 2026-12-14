@@ -68,5 +68,5 @@ func DeleteWorkspaceCard(c *gin.Context) {
 		return
 	}
 
-	helpers.SendSuccess(c, http.StatusOK, "Workspace card deleted successfully", "")
+	helpers.SendSuccess(c, http.StatusOK, "Workspace card deleted successfully", nil)
 }

@@ -27,7 +27,7 @@ func (c *WorkspaceController) UpdateWorkspace(ctx *gin.Context) {
 	workspace := models.Workspace{}
 
 	if err := c.DB.First(&workspace, workspace_id).Error; err != nil {
-		helpers.SendError(ctx, http.StatusUnprocessableEntity, "Workspace not found", err)
+		helpers.SendError(ctx, http.StatusNotFound, "Workspace not found", err)
 		return
 	}
 

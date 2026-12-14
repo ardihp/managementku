@@ -17,7 +17,7 @@ func (c *WorkspaceController) DetailWorkspace(ctx *gin.Context) {
 	members := []structs.MemberDetail{}
 
 	if err := c.DB.First(&workspace, "id = ?", workspace_id).Error; err != nil {
-		helpers.SendError(ctx, http.StatusInternalServerError, "Workspace not found", err)
+		helpers.SendError(ctx, http.StatusNotFound, "Workspace not found", err)
 		return
 	}
 

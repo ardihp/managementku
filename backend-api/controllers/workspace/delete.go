@@ -20,7 +20,7 @@ func (c *WorkspaceController) DeleteWorkspace(ctx *gin.Context) {
 	c.DB.Where("id = ? AND is_active = true", client_id).First(&user)
 
 	if err := c.DB.First(&models.Workspace{}, parsed_workspace_id).Error; err != nil {
-		helpers.SendError(ctx, http.StatusInternalServerError, "Workspace not found", err)
+		helpers.SendError(ctx, http.StatusNotFound, "Workspace not found", err)
 		return
 	}
 
@@ -71,5 +71,5 @@ func (c *WorkspaceController) DeleteWorkspace(ctx *gin.Context) {
 		return
 	}
 
-	helpers.SendSuccess(ctx, http.StatusOK, "Workspace deleted successfully", "")
+	helpers.SendSuccess(ctx, http.StatusOK, "Workspace deleted successfully", nil)
 }

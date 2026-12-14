@@ -21,7 +21,7 @@ func DeleteWorkspaceCardStatus(c *gin.Context) {
 	database.DB.First(&user, user_id)
 
 	if err := database.DB.Where("workspace_id = ? AND id = ?", workspace_id, status_id).First(&workspace_card_status).Error; err != nil {
-		helpers.SendError(c, http.StatusUnprocessableEntity, "Workspace card status not found", err)
+		helpers.SendError(c, http.StatusNotFound, "Workspace card status not found", err)
 		return
 	}
 

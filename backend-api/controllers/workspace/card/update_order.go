@@ -27,7 +27,7 @@ func UpdateWorkspaceCardStatusOrder(c *gin.Context) {
 		var new_workspace_card_status = models.WorkspaceCardStatus{}
 
 		if err := database.DB.Where("id = ? AND workspace_id = ?", id, workspace_id).First(&new_workspace_card_status).Error; err != nil {
-			helpers.SendError(c, http.StatusUnprocessableEntity, "Workspace card status not found", err)
+			helpers.SendError(c, http.StatusNotFound, "Workspace card status not found", err)
 			return
 		}
 
@@ -39,7 +39,7 @@ func UpdateWorkspaceCardStatusOrder(c *gin.Context) {
 		}
 	}
 
-	helpers.SendSuccess(c, http.StatusOK, "Success update workspace card status order", "")
+	helpers.SendSuccess(c, http.StatusOK, "Success update workspace card status order", nil)
 }
 
 func UpdateWorkspaceCardOrder(c *gin.Context) {
@@ -56,7 +56,7 @@ func UpdateWorkspaceCardOrder(c *gin.Context) {
 	}
 
 	if err := database.DB.Where("id = ?", workspace_id).First(&models.Workspace{}).Error; err != nil {
-		helpers.SendError(c, http.StatusUnprocessableEntity, "Workspace not found", err)
+		helpers.SendError(c, http.StatusNotFound, "Workspace not found", err)
 		return
 	}
 

@@ -30,12 +30,12 @@ func UpdateWorkspaceCard(c *gin.Context) {
 	workspace_card := models.WorkspaceCard{}
 
 	if err := database.DB.Preload(clause.Associations).First(&workspace_card, card_id).Error; err != nil {
-		helpers.SendError(c, http.StatusUnprocessableEntity, "Workspace card not found", err)
+		helpers.SendError(c, http.StatusNotFound, "Workspace card not found", err)
 		return
 	}
 
 	if err := database.DB.First(&models.WorkspaceCardStatus{}, req.StatusId).Error; err != nil {
-		helpers.SendError(c, http.StatusUnprocessableEntity, "Workspace card status not found", err)
+		helpers.SendError(c, http.StatusNotFound, "Workspace card status not found", err)
 		return
 	}
 

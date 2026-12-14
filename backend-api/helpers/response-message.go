@@ -41,10 +41,15 @@ func SendSuccess(c *gin.Context, statusCode int, message string, data any) {
 }
 
 func SendError(c *gin.Context, statusCode int, message string, err error) {
+	errorsMap := make(map[string]string)
+	if statusCode < http.StatusInternalServerError {
+		errorsMap = TranslateErrorMessage(err)
+	}
+
 	c.JSON(statusCode, structs.ErrorResponse{
 		Success: false,
 		Message: message,
-		Errors:  TranslateErrorMessage(err),
+		Errors:  errorsMap,
 	})
 }
 

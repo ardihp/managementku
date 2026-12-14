@@ -65,7 +65,7 @@ func ArchieveWorkspaceCardStatus(c *gin.Context) {
 		return
 	}
 
-	helpers.SendSuccess(c, http.StatusOK, "Workspace card status archived successfully", "")
+	helpers.SendSuccess(c, http.StatusOK, "Workspace card status archived successfully", nil)
 }
 
 func UnArchieveWorkspaceCardStatus(c *gin.Context) {
@@ -122,5 +122,5 @@ func UnArchieveWorkspaceCardStatus(c *gin.Context) {
 		return
 	}
 
-	helpers.SendSuccess(c, http.StatusOK, "Workspace card status activated successfully", "")
+	helpers.SendSuccess(c, http.StatusOK, "Workspace card status activated successfully", nil)
 }
