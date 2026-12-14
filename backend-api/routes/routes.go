@@ -34,7 +34,7 @@ func SetupRouter() *gin.Engine {
 		protected.Use(middlewares.AuthMiddleware())
 		{
 			userRoute(protected, ctrls.User)
-			workspaceRoute(protected, ctrls.Workspace)
+			workspaceRoute(protected, ctrls.Workspace, db)
 			workspaceCardRoute(protected)
 			historyRoute(protected, ctrls.History)
 		}
